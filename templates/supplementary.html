@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block page_title %}Supplementary Exams{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-warning text-dark">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Students Requiring Supplementary Examination (Grade D)
+    </div>
+    <div class="card-body">
+        {% if supp_list %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Reg Number</th>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Total</th>
+                        <th>Grade</th>
+                        <th>Supp Date</th>
+                        <th>Supp Score</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in supp_list %}
+                <tr>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ item.student.reg_number }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>
+                            {{ item.student.first_name }}
+                            {{ item.student.last_name }}
+                        </strong>
+                    </td>
+                    <td>{{ item.course.course_code }}</td>
+                    <td>{{ item.result.total }}</td>
+                    <td>
+                        <span class="badge bg-warning text-dark">
+                            {{ item.result.grade }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ item.supp.supp_date if item.supp else '—' }}
+                    </td>
+                    <td>
+                        {{ item.supp.supp_score if item.supp else '—' }}
+                    </td>
+                    <td>
+                        {% if item.supp %}
+                            {% if item.supp.status == 'Passed' %}
+                            <span class="badge bg-success">Passed</span>
+                            {% elif item.supp.status == 'Failed' %}
+                            <span class="badge bg-danger">Failed</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        {% else %}
+                        <span class="badge bg-secondary">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-warning"
+                                data-bs-toggle="modal"
+                                data-bs-target="#suppModal{{ loop.index }}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <div class="modal fade"
+                             id="suppModal{{ loop.index }}"
+                             tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-warning text-dark">
+                                        <h5 class="modal-title">
+                                            Update Supplementary —
+                                            {{ item.student.first_name }}
+                                        </h5>
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal">
+                                        </button>
+                                    </div>
+                                    <form method="POST"
+                                          action="{{ url_for('update_supplementary', enrollment_id=item.enrollment.id) }}">
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">
+                                                    Reason
+                                                </label>
+                                                <input type="text"
+                                                       name="reason"
+                                                       class="form-control"
+                                                       value="{{ item.supp.reason if item.supp else '' }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">
+                                                    Exam Date
+                                                </label>
+                                                <input type="date"
+                                                       name="supp_date"
+                                                       class="form-control"
+                                                       value="{{ item.supp.supp_date if item.supp else '' }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">
+                                                    Score (pass = 50+)
+                                                </label>
+                                                <input type="number"
+                                                       name="supp_score"
+                                                       class="form-control"
+                                                       min="0" max="100"
+                                                       value="{{ item.supp.supp_score if item.supp else 0 }}">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit"
+                                                    class="btn btn-warning">
+                                                <i class="bi bi-save me-2"></i>
+                                                Save
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            No students require supplementary examinations at this time.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

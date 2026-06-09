@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block page_title %}Class List{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('courses') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Courses
+    </a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm">
+        <i class="bi bi-printer me-1"></i>Print Class List
+    </button>
+</div>
+
+<div class="card" id="classlist">
+    <div class="card-header bg-dark text-white text-center py-3">
+        <h5 class="mb-1 fw-bold">MACMILLAN UNIVERSITY</h5>
+        <p class="mb-1">Department of Computer Science and Information Systems</p>
+        <h6 class="mb-0">CLASS LIST — {{ course.course_code }}:
+            {{ course.course_name }}</h6>
+    </div>
+    <div class="card-body p-4">
+        <div class="row mb-4 p-3"
+             style="background:#f8f9fa; border-radius:8px;">
+            <div class="col-md-6">
+                <p class="mb-1">
+                    <strong>Course Code:</strong> {{ course.course_code }}
+                </p>
+                <p class="mb-0">
+                    <strong>Course Name:</strong> {{ course.course_name }}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1">
+                    <strong>Programme:</strong> {{ course.programme }}
+                </p>
+                <p class="mb-0">
+                    <strong>Date Generated:</strong> {{ now }}
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead style="background:#1a237e; color:white;">
+                    <tr>
+                        <th style="width:50px">#</th>
+                        <th>Reg Number</th>
+                        <th>Full Name</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Phone</th>
+                        <th>Signature</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for e in enrollments %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ e.student.reg_number }}
+                        </span>
+                    </td>
+                    <td><strong>{{ e.student.first_name }}
+                        {{ e.student.last_name }}</strong></td>
+                    <td>{{ e.student.programme }}</td>
+                    <td>Year {{ e.student.year_of_study }}</td>
+                    <td>{{ e.student.phone }}</td>
+                    <td style="width:150px;"></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No students enrolled in this course.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr>
+                        <td colspan="7" class="fw-bold">
+                            Total Students: {{ enrollments|length }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="row mt-4 pt-3"
+             style="border-top:2px solid #1a237e;">
+            <div class="col-md-6">
+                <p class="text-muted small">
+                    Generated: {{ now }}
+                </p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p class="mb-4 text-muted small">Lecturer's Signature</p>
+                <p class="fw-bold">_______________________</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

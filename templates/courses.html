@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block page_title %}Courses{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-book-fill me-2"></i>All Courses</span>
+        <a href="{{ url_for('add_course') }}" class="btn btn-light btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Add Course
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Semester</th>
+                        <th>Credits</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td>
+                        <span class="badge bg-success">
+                            {{ c.course_code }}
+                        </span>
+                    </td>
+                    <td><strong>{{ c.course_name }}</strong></td>
+                    <td>{{ c.programme }}</td>
+                    <td>Year {{ c.year_of_study }}</td>
+                    <td>Semester {{ c.semester }}</td>
+                    <td>{{ c.credits }}</td>
+                    <td>
+                        <a href="{{ url_for('class_list', course_id=c.id) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-list-ul me-1"></i>Class List
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No courses added yet.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

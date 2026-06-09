@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block page_title %}Fee Payment Status{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-cash-coin me-2"></i>
+            Fee Payment Status — All Active Students
+        </span>
+        <a href="{{ url_for('eligibility') }}"
+           class="btn btn-light btn-sm">
+            <i class="bi bi-clipboard-check me-1"></i>
+            Check Exam Eligibility
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Reg Number</th>
+                        <th>Full Name</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Fee Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                {% set latest_fee = s.fees|sort(attribute='id')|last
+                   if s.fees else none %}
+                <tr>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ s.reg_number }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>
+                            {{ s.first_name }} {{ s.last_name }}
+                        </strong>
+                    </td>
+                    <td>{{ s.programme }}</td>
+                    <td>Year {{ s.year_of_study }}</td>
+                    <td>
+                        {% if latest_fee %}
+                            {% if latest_fee.payment_status == 'Paid' %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Paid in Full
+                            </span>
+                            {% elif latest_fee.payment_status == 'Partial' %}
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                Partially Paid
+                            </span>
+                            <small class="text-muted ms-1">
+                                KES {{ "%.0f"|format(latest_fee.amount_paid) }}
+                                /
+                                {{ "%.0f"|format(latest_fee.total_fee) }}
+                            </small>
+                            {% else %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Not Paid
+                            </span>
+                            {% endif %}
+                        {% else %}
+                        <span class="badge bg-secondary">No Record</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('update_fee', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-pencil me-1"></i>
+                                Update
+                            </a>
+                            <a href="{{ url_for('fee_receipt', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-dark">
+                                <i class="bi bi-receipt me-1"></i>
+                                Receipt
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No active students found.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

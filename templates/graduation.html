@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block page_title %}Graduation List{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-mortarboard-fill me-2"></i>
+                Students Eligible for Graduation
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Students shown here have <strong>passed all courses</strong>
+                    and have <strong>cleared their fees</strong>.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Reg Number</th>
+                                <th>Full Name</th>
+                                <th>Programme</th>
+                                <th>Year</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for s in eligible %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-success">
+                                    {{ s.reg_number }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>
+                                    {{ s.first_name }} {{ s.last_name }}
+                                </strong>
+                            </td>
+                            <td>{{ s.programme }}</td>
+                            <td>Year {{ s.year_of_study }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_student', id=s.id) }}"
+                                   class="btn btn-sm btn-success">
+                                    <i class="bi bi-mortarboard me-1"></i>
+                                    Mark as Graduated
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+                                No students currently eligible for graduation.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-award-fill me-2"></i>Already Graduated
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Reg Number</th>
+                                <th>Full Name</th>
+                                <th>Programme</th>
+                                <th>Transcript</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for s in graduates %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ s.reg_number }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>
+                                    {{ s.first_name }} {{ s.last_name }}
+                                </strong>
+                            </td>
+                            <td>{{ s.programme }}</td>
+                            <td>
+                                <a href="{{ url_for('transcript', student_id=s.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-text me-1"></i>
+                                    View Transcript
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted py-4">
+                                No graduated students yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

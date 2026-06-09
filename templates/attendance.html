@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block page_title %}Attendance{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <i class="bi bi-person-check-fill me-2"></i>
+        Select Course to Record Attendance
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Course *</label>
+                    <select name="course_id" class="form-select" required>
+                        <option value="">Select course...</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}"
+                            {% if selected_course and selected_course.id == c.id %}
+                            selected{% endif %}>
+                            {{ c.course_code }} — {{ c.course_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-2"></i>Load Students
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_course and enrollments %}
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-table me-2"></i>
+        {{ selected_course.course_code }} — Mark Attendance
+    </div>
+    <div class="card-body p-0">
+        <form method="POST">
+            <input type="hidden" name="course_id"
+                   value="{{ selected_course.id }}">
+            <input type="hidden" name="save_attendance" value="1">
+            <div class="p-3 border-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold mb-0">
+                            Date *
+                        </label>
+                        <input type="date" name="date"
+                               class="form-control"
+                               value="{{ now }}" required>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Reg Number</th>
+                            <th>Student Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for e in enrollments %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ e.student.reg_number }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>
+                                {{ e.student.first_name }}
+                                {{ e.student.last_name }}
+                            </strong>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="status_{{ e.id }}"
+                                           value="Present" checked>
+                                    <label class="form-check-label text-success fw-bold">
+                                        Present
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="status_{{ e.id }}"
+                                           value="Absent">
+                                    <label class="form-check-label text-danger fw-bold">
+                                        Absent
+                                    </label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="bi bi-save me-2"></i>Save Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

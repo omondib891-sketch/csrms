@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1a237e,#3949ab);">
+            <div class="number">{{ total_students }}</div>
+            <div class="label"><i class="bi bi-people-fill me-1"></i>Total</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1b5e20,#388e3c);">
+            <div class="number">{{ active_students }}</div>
+            <div class="label"><i class="bi bi-person-check me-1"></i>Active</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#4a148c,#7b1fa2);">
+            <div class="number">{{ graduated }}</div>
+            <div class="label"><i class="bi bi-mortarboard me-1"></i>Graduated</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#e65100,#f57c00);">
+            <div class="number">{{ total_courses }}</div>
+            <div class="label"><i class="bi bi-book-fill me-1"></i>Courses</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#880e4f,#c2185b);">
+            <div class="number">{{ total_enrollments }}</div>
+            <div class="label"><i class="bi bi-journal-check me-1"></i>Enrollments</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card" style="background:linear-gradient(135deg,#004d40,#00897b);">
+            <div class="number">{{ fee_cleared }}</div>
+            <div class="label"><i class="bi bi-cash-coin me-1"></i>Fees Paid</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-bar-chart-fill me-2"></i>Students by Programme
+            </div>
+            <div class="card-body">
+                <canvas id="progChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-pie-chart-fill me-2"></i>Grade Distribution
+            </div>
+            <div class="card-body">
+                <canvas id="gradeChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('add_student') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-person-plus-fill d-block mb-1" style="font-size:1.5rem;"></i>
+                            Register Student
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('marks') }}" class="btn btn-outline-danger w-100 py-3">
+                            <i class="bi bi-pencil-square d-block mb-1" style="font-size:1.5rem;"></i>
+                            Enter Marks
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('fees') }}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-cash-coin d-block mb-1" style="font-size:1.5rem;"></i>
+                            Fee Payments
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('enrollment') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-journal-plus d-block mb-1" style="font-size:1.5rem;"></i>
+                            Enroll Student
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('timetable') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-calendar-week d-block mb-1" style="font-size:1.5rem;"></i>
+                            Timetable
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('notices') }}" class="btn btn-outline-dark w-100 py-3">
+                            <i class="bi bi-megaphone d-block mb-1" style="font-size:1.5rem;"></i>
+                            Notice Board
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('graduation') }}" class="btn btn-outline-secondary w-100 py-3">
+                            <i class="bi bi-mortarboard d-block mb-1" style="font-size:1.5rem;"></i>
+                            Graduation
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('supplementary') }}" class="btn btn-outline-danger w-100 py-3">
+                            <i class="bi bi-exclamation-triangle d-block mb-1" style="font-size:1.5rem;"></i>
+                            Supplementary
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-file-earmark-text d-block mb-1" style="font-size:1.5rem;"></i>
+                            View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-info-circle-fill me-2"></i>System Info
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>System:</strong> CSRMS v2.0</p>
+                <p class="mb-2"><strong>University:</strong> Macmillan University</p>
+                <p class="mb-2"><strong>Logged in as:</strong> {{ current_user.username }}</p>
+                <p class="mb-2"><strong>Role:</strong>
+                    <span class="badge bg-primary">{{ current_user.role|upper }}</span>
+                </p>
+                <p class="mb-0"><strong>Deferred:</strong>
+                    <span class="badge bg-warning text-dark">{{ deferred }}</span>
+                </p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-megaphone me-2"></i>Latest Notices
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                {% for n in notices %}
+                <li class="list-group-item">
+                    <strong class="d-block">{{ n.title }}</strong>
+                    <small class="text-muted">{{ n.posted_on.strftime('%d %b %Y') }}</small>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted text-center py-3">No notices yet.</li>
+                {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-secondary text-white">
+        <i class="bi bi-clock-history me-2"></i>Recent Activity
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+        {% for log in recent_logs %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-person-circle me-2 text-primary"></i>
+                <strong>{{ log.user.username if log.user else 'System' }}</strong>
+                — {{ log.action }}
+            </span>
+            <small class="text-muted">{{ log.timestamp.strftime('%d %b %Y, %H:%M') }}</small>
+        </li>
+        {% else %}
+        <li class="list-group-item text-center text-muted py-3">No recent activity yet.</li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+var progLabels = {{ prog_labels|safe }};
+var progData = {{ prog_data|safe }};
+var gradeLabels = {{ grade_labels|safe }};
+var gradeData = {{ grade_data|safe }};
+
+new Chart(document.getElementById('progChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: progLabels,
+        datasets: [{
+            label: 'Students',
+            data: progData,
+            backgroundColor: ['#1a237e','#1b5e20','#e65100','#4a148c','#880e4f','#004d40'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+
+new Chart(document.getElementById('gradeChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: gradeLabels,
+        datasets: [{
+            data: gradeData,
+            backgroundColor: ['#1b5e20','#1565c0','#f57f17','#e65100','#c62828'],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block page_title %}Edit Student{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-warning text-dark">
+        <i class="bi bi-pencil-square me-2"></i>Edit Student — {{ student.reg_number }}
+    </div>
+    <div class="card-body p-4">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Registration Number</label>
+                    <input type="text" class="form-control" value="{{ student.reg_number }}" disabled>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">First Name *</label>
+                    <input type="text" name="first_name" class="form-control" value="{{ student.first_name }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Last Name *</label>
+                    <input type="text" name="last_name" class="form-control" value="{{ student.last_name }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" value="{{ student.phone }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ student.email }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Year of Study</label>
+                    <select name="year_of_study" class="form-select">
+                        {% for y in [1,2,3,4] %}
+                        <option value="{{ y }}" {% if student.year_of_study == y %}selected{% endif %}>Year {{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        {% for st in ['Active','Deferred','Graduated','Withdrawn'] %}
+                        <option value="{{ st }}" {% if student.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning px-4">
+                    <i class="bi bi-save me-2"></i>Update Student
+                </button>
+                <a href="{{ url_for('students') }}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block page_title %}Marks Entry{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <i class="bi bi-pencil-square me-2"></i>Select Course to Enter Marks
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Select Course *</label>
+                    <select name="course_id" class="form-select" required>
+                        <option value="">Choose a course...</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if selected_course and selected_course.id == c.id %}selected{% endif %}>
+                            {{ c.course_code }} — {{ c.course_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-search me-2"></i>Load Students
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_course and enrollments %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <span><i class="bi bi-table me-2"></i>{{ selected_course.course_code }} — {{ selected_course.course_name }}</span>
+        <span class="badge bg-light text-dark">{{ enrollments|length }} students</span>
+    </div>
+    <div class="card-body p-0">
+        <form method="POST">
+            <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+            <input type="hidden" name="save_marks" value="1">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Reg Number</th>
+                            <th>Student Name</th>
+                            <th>CAT 1 (max 30)</th>
+                            <th>CAT 2 (max 30)</th>
+                            <th>Assignment (max 10)</th>
+                            <th>Exam (max 60)</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for e in enrollments %}
+                    {% set r = e.result[0] if e.result else none %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ e.student.reg_number }}</span></td>
+                        <td><strong>{{ e.student.first_name }} {{ e.student.last_name }}</strong></td>
+                        <td>
+                            <input type="number" name="cat1_{{ e.id }}" class="form-control form-control-sm"
+                                   style="width:80px" min="0" max="30" step="0.5"
+                                   value="{{ r.cat1 if r else 0 }}">
+                        </td>
+                        <td>
+                            <input type="number" name="cat2_{{ e.id }}" class="form-control form-control-sm"
+                                   style="width:80px" min="0" max="30" step="0.5"
+                                   value="{{ r.cat2 if r else 0 }}">
+                        </td>
+                        <td>
+                            <input type="number" name="assignment_{{ e.id }}" class="form-control form-control-sm"
+                                   style="width:80px" min="0" max="10" step="0.5"
+                                   value="{{ r.assignment if r else 0 }}">
+                        </td>
+                        <td>
+                            <input type="number" name="exam_{{ e.id }}" class="form-control form-control-sm"
+                                   style="width:80px" min="0" max="60" step="0.5"
+                                   value="{{ r.exam if r else 0 }}">
+                        </td>
+                        <td>
+                            {% if r %}
+                            <span class="badge bg-info text-dark">{{ r.total }}</span>
+                            {% else %} — {% endif %}
+                        </td>
+                        <td>
+                            {% if r and r.grade %}
+                            {% if r.grade == 'A' %}<span class="badge bg-success">A</span>
+                            {% elif r.grade == 'B' %}<span class="badge bg-primary">B</span>
+                            {% elif r.grade == 'C' %}<span class="badge bg-warning text-dark">C</span>
+                            {% elif r.grade == 'D' %}<span class="badge bg-orange text-dark">D</span>
+                            {% else %}<span class="badge bg-danger">E</span>{% endif %}
+                            {% else %} — {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="bi bi-save me-2"></i>Save All Marks
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% elif selected_course %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>No students enrolled in this course yet.
+    <a href="{{ url_for('enrollment') }}">Enroll students first.</a>
+</div>
+{% endif %}
+{% endblock %}

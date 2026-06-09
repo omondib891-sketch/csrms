@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block page_title %}Notice Board{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-megaphone-fill me-2"></i>Post a Notice
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Title *
+                        </label>
+                        <input type="text" name="title"
+                               class="form-control"
+                               placeholder="e.g. Exam Timetable Released"
+                               required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Content *
+                        </label>
+                        <textarea name="content" class="form-control"
+                                  rows="5"
+                                  placeholder="Type your notice here..."
+                                  required></textarea>
+                    </div>
+                    <button type="submit"
+                            class="btn btn-warning w-100 fw-semibold">
+                        <i class="bi bi-send me-2"></i>Post Notice
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-list-ul me-2"></i>All Notices
+            </div>
+            <div class="card-body">
+                {% for n in notices %}
+                <div class="card mb-3 border-start border-warning border-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="fw-bold mb-1">{{ n.title }}</h6>
+                            {% if current_user.role == 'admin' %}
+                            <a href="{{ url_for('delete_notice', id=n.id) }}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Delete this notice?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                        <p class="mb-1">{{ n.content }}</p>
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>
+                            Posted by
+                            {{ n.user.username if n.user else 'Admin' }}
+                            on
+                            {{ n.posted_on.strftime('%d %B %Y, %H:%M') }}
+                        </small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                    No notices posted yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

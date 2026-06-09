@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-file-earmark-text-fill me-2"></i>
+            Reports — Select a Student
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Reg Number</th>
+                        <th>Full Name</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ s.reg_number }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>
+                            {{ s.first_name }} {{ s.last_name }}
+                        </strong>
+                    </td>
+                    <td>{{ s.programme }}</td>
+                    <td>Year {{ s.year_of_study }}</td>
+                    <td>
+                        {% if s.status == 'Active' %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            {{ s.status }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <a href="{{ url_for('transcript', student_id=s.id) }}"
+                               class="btn btn-sm btn-info text-white">
+                                <i class="bi bi-file-earmark-person me-1"></i>
+                                Transcript
+                            </a>
+                            <a href="{{ url_for('progress_report', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-bar-chart me-1"></i>
+                                Progress
+                            </a>
+                            <a href="{{ url_for('fee_receipt', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-receipt me-1"></i>
+                                Fee Receipt
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6"
+                        class="text-center text-muted py-4">
+                        No students found.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

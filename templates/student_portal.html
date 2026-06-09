@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block page_title %}Student Portal{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-person-circle me-2"></i>My Profile
+            </div>
+            <div class="card-body text-center p-4">
+                <div style="width:80px; height:80px; background:#e8eaf6;
+                     border-radius:50%; margin:0 auto 15px; display:flex;
+                     align-items:center; justify-content:center;
+                     border:3px solid #1a237e;">
+                    <i class="bi bi-person-fill"
+                       style="font-size:2.5rem; color:#1a237e;"></i>
+                </div>
+                <h5 class="fw-bold mb-1">
+                    {{ student.first_name }} {{ student.last_name }}
+                </h5>
+                <span class="badge bg-primary mb-3">
+                    {{ student.reg_number }}
+                </span>
+                <table class="table table-sm table-borderless text-start">
+                    <tr>
+                        <td class="text-muted">Programme:</td>
+                        <td><strong>{{ student.programme }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Year:</td>
+                        <td>
+                            <strong>Year {{ student.year_of_study }}</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Status:</td>
+                        <td>
+                            <span class="badge bg-success">
+                                {{ student.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Phone:</td>
+                        <td>{{ student.phone or '—' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Email:</td>
+                        <td>{{ student.email or '—' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Gender:</td>
+                        <td>{{ student.gender or '—' }}</td>
+                    </tr>
+                </table>
+                <div class="d-flex gap-2 justify-content-center mt-2">
+                    <a href="{{ url_for('change_password') }}"
+                       class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-shield-lock me-1"></i>
+                        Change Password
+                    </a>
+                    <a href="{{ url_for('logout') }}"
+                       class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-left me-1"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-journal-text me-2"></i>
+                My Academic Results
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Course</th>
+                                <th>CAT1</th>
+                                <th>CAT2</th>
+                                <th>Assign.</th>
+                                <th>Exam</th>
+                                <th>Total</th>
+                                <th>Grade</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for e in enrollments %}
+                        {% if e.result %}
+                        {% set r = e.result[0] %}
+                        <tr>
+                            <td>
+                                <strong>{{ e.course.course_code }}</strong>
+                                <small class="d-block text-muted">
+                                    {{ e.course.course_name }}
+                                </small>
+                            </td>
+                            <td>{{ r.cat1 }}</td>
+                            <td>{{ r.cat2 }}</td>
+                            <td>{{ r.assignment }}</td>
+                            <td>{{ r.exam }}</td>
+                            <td><strong>{{ r.total }}</strong></td>
+                            <td>
+                                {% if r.grade == 'A' %}
+                                <span class="badge bg-success">A</span>
+                                {% elif r.grade == 'B' %}
+                                <span class="badge bg-primary">B</span>
+                                {% elif r.grade == 'C' %}
+                                <span class="badge bg-warning text-dark">
+                                    C
+                                </span>
+                                {% elif r.grade == 'D' %}
+                                <span class="badge bg-warning text-dark">
+                                    D
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">E</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if r.grade in ['A','B','C'] %}
+                                <span class="text-success fw-bold">
+                                    PASS
+                                </span>
+                                {% elif r.grade == 'D' %}
+                                <span class="text-warning fw-bold">
+                                    SUPP
+                                </span>
+                                {% else %}
+                                <span class="text-danger fw-bold">
+                                    FAIL
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td>
+                                <strong>{{ e.course.course_code }}</strong>
+                                <small class="d-block text-muted">
+                                    {{ e.course.course_name }}
+                                </small>
+                            </td>
+                            <td colspan="7"
+                                class="text-muted text-center">
+                                Marks not entered yet
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% else %}
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-3">
+                                No enrollments found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-cash-coin me-2"></i>My Fee Status
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Academic Year</th>
+                                <th>Semester</th>
+                                <th>Total Fee</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for f in fees %}
+                        <tr>
+                            <td>{{ f.academic_year }}</td>
+                            <td>Sem {{ f.semester }}</td>
+                            <td>
+                                KES {{ "%.0f"|format(f.total_fee) }}
+                            </td>
+                            <td>
+                                KES {{ "%.0f"|format(f.amount_paid) }}
+                            </td>
+                            <td>
+                                {% set bal = f.total_fee - f.amount_paid %}
+                                {% if bal <= 0 %}
+                                <span class="text-success fw-bold">
+                                    Cleared
+                                </span>
+                                {% else %}
+                                <span class="text-danger fw-bold">
+                                    KES {{ "%.0f"|format(bal) }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if f.payment_status == 'Paid' %}
+                                <span class="badge bg-success">Paid</span>
+                                {% elif f.payment_status == 'Partial' %}
+                                <span class="badge bg-warning text-dark">
+                                    Partial
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">
+                                    Not Paid
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-3">
+                                No fee records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if notices %}
+<div class="card">
+    <div class="card-header bg-warning text-dark">
+        <i class="bi bi-megaphone me-2"></i>Latest Notices
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+        {% for n in notices %}
+        <li class="list-group-item">
+            <strong class="d-block">{{ n.title }}</strong>
+            <p class="mb-1 small">{{ n.content }}</p>
+            <small class="text-muted">
+                <i class="bi bi-clock me-1"></i>
+                {{ n.posted_on.strftime('%d %B %Y') }}
+            </small>
+        </li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

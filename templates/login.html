@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="min-height:100vh; background: linear-gradient(135deg, #1a237e 0%, #283593 100%); display:flex; align-items:center; justify-content:center;">
+    <div class="card" style="width:420px; border-radius:16px;">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <div style="width:70px;height:70px;background:#1a237e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;">
+                    <i class="bi bi-mortarboard-fill text-white" style="font-size:2rem;"></i>
+                </div>
+                <h4 class="fw-bold text-dark">CSRMS</h4>
+                <p class="text-muted mb-0">Macmillan University</p>
+                <small class="text-muted">Student Records Management System</small>
+            </div>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                </button>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Default: admin / admin123</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

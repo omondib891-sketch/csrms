@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block page_title %}Student ID Card{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('students') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Students
+    </a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm">
+        <i class="bi bi-printer me-1"></i>Print ID Card
+    </button>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card" style="border-radius:16px; overflow:hidden;">
+            <div style="background: linear-gradient(135deg,#1a237e,#3949ab); padding:20px; text-align:center;">
+                <h5 class="text-white fw-bold mb-0">
+                    <i class="bi bi-mortarboard-fill me-2"></i>MACMILLAN UNIVERSITY
+                </h5>
+                <small class="text-white-50">Student Identity Card</small>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-3">
+                    <div style="width:90px; height:90px; background:#e8eaf6;
+                         border-radius:50%; margin:0 auto; display:flex;
+                         align-items:center; justify-content:center;
+                         border:3px solid #1a237e;">
+                        <i class="bi bi-person-fill" style="font-size:3rem; color:#1a237e;"></i>
+                    </div>
+                </div>
+                <div class="text-center mb-3">
+                    <h5 class="fw-bold mb-1">
+                        {{ student.first_name|upper }} {{ student.last_name|upper }}
+                    </h5>
+                    <span class="badge bg-primary" style="font-size:0.9rem;">
+                        {{ student.reg_number }}
+                    </span>
+                </div>
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width:40%">Programme:</td>
+                        <td><strong>{{ student.programme }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Year of Study:</td>
+                        <td><strong>Year {{ student.year_of_study }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Gender:</td>
+                        <td><strong>{{ student.gender }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Status:</td>
+                        <td>
+                            <span class="badge bg-success">{{ student.status }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Valid Until:</td>
+                        <td><strong>Dec {{ now }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+            <div style="background:#1a237e; padding:10px; text-align:center;">
+                <small class="text-white-50">
+                    Dept. of Computer Science and Information Systems
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

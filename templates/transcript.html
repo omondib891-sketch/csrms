@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block page_title %}Student Transcript{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('reports') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Reports
+    </a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm">
+        <i class="bi bi-printer me-1"></i>Print Transcript
+    </button>
+</div>
+
+<div class="card" id="transcript">
+    <div class="card-header bg-dark text-white text-center py-4">
+        <h4 class="mb-1 fw-bold">MACMILLAN UNIVERSITY</h4>
+        <p class="mb-1">Department of Computer Science and Information Systems</p>
+        <h5 class="mb-0">OFFICIAL ACADEMIC TRANSCRIPT</h5>
+    </div>
+    <div class="card-body p-4">
+
+        <div class="row mb-4 p-3" style="background:#f8f9fa; border-radius:8px;">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Full Name:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                <p class="mb-1"><strong>Registration Number:</strong> {{ student.reg_number }}</p>
+                <p class="mb-0"><strong>Gender:</strong> {{ student.gender }}</p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Programme:</strong> {{ student.programme }}</p>
+                <p class="mb-1"><strong>Year of Study:</strong> Year {{ student.year_of_study }}</p>
+                <p class="mb-0"><strong>Status:</strong>
+                    <span class="badge bg-success">{{ student.status }}</span>
+                </p>
+            </div>
+        </div>
+
+        <h6 class="fw-bold mb-3 text-primary">
+            <i class="bi bi-journal-text me-2"></i>Academic Results
+        </h6>
+
+        {% if enrollments %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead style="background:#1a237e; color:white;">
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>CAT 1</th>
+                        <th>CAT 2</th>
+                        <th>Assignment</th>
+                        <th>Exam</th>
+                        <th>Total</th>
+                        <th>Grade</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% set total_marks = namespace(value=0) %}
+                {% set count = namespace(value=0) %}
+                {% for e in enrollments %}
+                <tr>
+                    <td><span class="badge bg-dark">{{ e.course.course_code }}</span></td>
+                    <td>{{ e.course.course_name }}</td>
+                    {% if e.result %}
+                    {% set r = e.result[0] %}
+                    <td>{{ r.cat1 }}</td>
+                    <td>{{ r.cat2 }}</td>
+                    <td>{{ r.assignment }}</td>
+                    <td>{{ r.exam }}</td>
+                    <td><strong>{{ r.total }}</strong></td>
+                    <td>
+                        {% if r.grade == 'A' %}<span class="badge bg-success">A</span>
+                        {% elif r.grade == 'B' %}<span class="badge bg-primary">B</span>
+                        {% elif r.grade == 'C' %}<span class="badge bg-warning text-dark">C</span>
+                        {% elif r.grade == 'D' %}<span class="badge bg-orange">D</span>
+                        {% else %}<span class="badge bg-danger">E</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if r.total >= 50 %}
+                        <span class="text-success fw-semibold">PASS</span>
+                        {% elif r.total >= 40 %}
+                        <span class="text-warning fw-semibold">SUPP</span>
+                        {% else %}
+                        <span class="text-danger fw-semibold">FAIL</span>
+                        {% endif %}
+                    </td>
+                    {% set total_marks.value = total_marks.value + r.total %}
+                    {% set count.value = count.value + 1 %}
+                    {% else %}
+                    <td colspan="7" class="text-muted text-center">Marks not entered yet</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                </tbody>
+                {% if count.value > 0 %}
+                <tfoot class="table-dark">
+                    <tr>
+                        <td colspan="6" class="text-end fw-bold">Average Score:</td>
+                        <td colspan="3" class="fw-bold">
+                            {{ "%.1f"|format(total_marks.value / count.value) }}%
+                        </td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>No enrollment records found for this student.
+        </div>
+        {% endif %}
+
+        <div class="row mt-4 pt-4" style="border-top: 2px solid #1a237e;">
+            <div class="col-md-6">
+                <p class="mb-1 text-muted small">Date Issued: {{ now if now else 'Today' }}</p>
+                <p class="text-muted small">This is an official document of Macmillan University.</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p class="mb-4 text-muted small">Authorised Signature</p>
+                <p class="fw-bold">_______________________</p>
+                <p class="text-muted small">Registrar, Macmillan University</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

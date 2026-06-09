@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block page_title %}Students{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people-fill me-2"></i>All Students</span>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('bulk_import') }}" class="btn btn-light btn-sm">
+                <i class="bi bi-upload me-1"></i>Bulk Import
+            </a>
+            <a href="{{ url_for('add_student') }}" class="btn btn-light btn-sm">
+                <i class="bi bi-person-plus-fill me-1"></i>Add Student
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="mb-3">
+            <div class="input-group" style="max-width:420px;">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Search by name or reg number..."
+                       value="{{ search }}">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+                {% if search %}
+                <a href="{{ url_for('students') }}"
+                   class="btn btn-outline-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Reg Number</th>
+                        <th>Full Name</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ s.reg_number }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>{{ s.first_name }} {{ s.last_name }}</strong>
+                    </td>
+                    <td>{{ s.programme }}</td>
+                    <td>Year {{ s.year_of_study }}</td>
+                    <td>{{ s.phone }}</td>
+                    <td>
+                        {% if s.status == 'Active' %}
+                        <span class="badge bg-success">Active</span>
+                        {% elif s.status == 'Graduated' %}
+                        <span class="badge bg-primary">Graduated</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">
+                            {{ s.status }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <a href="{{ url_for('edit_student', id=s.id) }}"
+                               class="btn btn-sm btn-outline-primary"
+                               title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('id_card', id=s.id) }}"
+                               class="btn btn-sm btn-outline-dark"
+                               title="ID Card">
+                                <i class="bi bi-person-badge"></i>
+                            </a>
+                            <a href="{{ url_for('transcript', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-success"
+                               title="Transcript">
+                                <i class="bi bi-file-text"></i>
+                            </a>
+                            <a href="{{ url_for('fee_receipt', student_id=s.id) }}"
+                               class="btn btn-sm btn-outline-info"
+                               title="Fee Receipt">
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                            <a href="{{ url_for('delete_student', id=s.id) }}"
+                               class="btn btn-sm btn-outline-danger"
+                               title="Delete"
+                               onclick="return confirm('Delete this student?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No students found.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block page_title %}Fee Receipt{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('fees') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Fees
+    </a>
+    <button onclick="window.print()" class="btn btn-success btn-sm">
+        <i class="bi bi-printer me-1"></i>Print Receipt
+    </button>
+</div>
+
+<div class="card" id="receipt">
+    <div class="card-header bg-dark text-white text-center py-4">
+        <h4 class="mb-1 fw-bold">MACMILLAN UNIVERSITY</h4>
+        <p class="mb-1">Department of Computer Science and Information Systems</p>
+        <h5 class="mb-0">OFFICIAL FEE RECEIPT</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="row mb-4 p-3"
+             style="background:#f8f9fa; border-radius:8px;">
+            <div class="col-md-6">
+                <p class="mb-1">
+                    <strong>Full Name:</strong>
+                    {{ student.first_name }} {{ student.last_name }}
+                </p>
+                <p class="mb-0">
+                    <strong>Registration No:</strong>
+                    {{ student.reg_number }}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1">
+                    <strong>Programme:</strong> {{ student.programme }}
+                </p>
+                <p class="mb-0">
+                    <strong>Date Issued:</strong> {{ now }}
+                </p>
+            </div>
+        </div>
+
+        {% if fees %}
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead style="background:#1a237e; color:white;">
+                    <tr>
+                        <th>Academic Year</th>
+                        <th>Semester</th>
+                        <th>Total Fee</th>
+                        <th>Amount Paid</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% set grand_total = namespace(value=0) %}
+                {% set grand_paid = namespace(value=0) %}
+                {% for f in fees %}
+                <tr>
+                    <td>{{ f.academic_year }}</td>
+                    <td>Semester {{ f.semester }}</td>
+                    <td>KES {{ "%.2f"|format(f.total_fee) }}</td>
+                    <td>KES {{ "%.2f"|format(f.amount_paid) }}</td>
+                    <td>
+                        {% set bal = f.total_fee - f.amount_paid %}
+                        {% if bal <= 0 %}
+                        <span class="text-success fw-bold">Cleared</span>
+                        {% else %}
+                        <span class="text-danger fw-bold">
+                            KES {{ "%.2f"|format(bal) }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if f.payment_status == 'Paid' %}
+                        <span class="badge bg-success">Paid</span>
+                        {% elif f.payment_status == 'Partial' %}
+                        <span class="badge bg-warning text-dark">
+                            Partial
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger">Not Paid</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ f.payment_date or '—' }}</td>
+                </tr>
+                {% set grand_total.value = grand_total.value + f.total_fee %}
+                {% set grand_paid.value = grand_paid.value + f.amount_paid %}
+                {% endfor %}
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr>
+                        <td colspan="2" class="fw-bold">TOTAL</td>
+                        <td class="fw-bold">
+                            KES {{ "%.2f"|format(grand_total.value) }}
+                        </td>
+                        <td class="fw-bold">
+                            KES {{ "%.2f"|format(grand_paid.value) }}
+                        </td>
+                        <td class="fw-bold">
+                            KES {{ "%.2f"|format(grand_total.value -
+                                grand_paid.value) }}
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No fee records found for this student.
+        </div>
+        {% endif %}
+
+        <div class="row mt-4 pt-3"
+             style="border-top:2px solid #1a237e;">
+            <div class="col-md-6">
+                <p class="text-muted small">
+                    This is an official receipt of Macmillan University.
+                </p>
+                <p class="text-muted small">
+                    Generated: {{ now }}
+                </p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p class="mb-4 text-muted small">Authorised Signature</p>
+                <p class="fw-bold">_______________________</p>
+                <p class="text-muted small">Finance Officer</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
