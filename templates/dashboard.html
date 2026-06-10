@@ -191,11 +191,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-var progLabels = {{flask
-flask-sqlalchemy
-flask-login
-werkzeug
-gunicorn prog_labels|safe }};
+var progLabels = {{ prog_labels|safe }};
 var progData = {{ prog_data|safe }};
 var gradeLabels = {{ grade_labels|safe }};
 var gradeData = {{ grade_data|safe }};
