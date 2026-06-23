@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }}</title>
+<style>
+  body { margin:0; padding:0; background:#f0f4f8; font-family: Arial, sans-serif; }
+  .wrapper { max-width:600px; margin:30px auto; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.1); }
+  .header { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:30px 30px 20px; text-align:center; }
+  .header h2 { margin:0 0 4px; font-size:22px; }
+  .header p { margin:0; font-size:13px; opacity:0.8; }
+  .badge { display:inline-block; margin-top:14px; padding:6px 18px; border-radius:20px; font-size:13px; font-weight:bold; letter-spacing:0.5px; }
+  .badge-success { background:#4caf50; color:#fff; }
+  .badge-danger  { background:#f44336; color:#fff; }
+  .badge-info    { background:#2196f3; color:#fff; }
+  .badge-warning { background:#ff9800; color:#fff; }
+  .body { padding:30px; }
+  .greeting { font-size:16px; color:#333; margin-bottom:16px; }
+  .message-box { background:#f8f9fa; border-left:4px solid #1a237e; border-radius:4px; padding:16px 20px; color:#444; font-size:15px; line-height:1.6; margin-bottom:24px; }
+  .message-box.success { border-color:#4caf50; background:#f1f8e9; }
+  .message-box.danger  { border-color:#f44336; background:#ffebee; }
+  .student-info { background:#e8eaf6; border-radius:8px; padding:14px 18px; margin-bottom:24px; }
+  .student-info p { margin:4px 0; font-size:14px; color:#444; }
+  .cta { text-align:center; margin-bottom:24px; }
+  .cta a { background:#1a237e; color:#fff; padding:12px 30px; border-radius:8px; text-decoration:none; font-size:14px; font-weight:bold; display:inline-block; }
+  .footer { background:#f8f9fa; padding:16px 30px; text-align:center; font-size:12px; color:#999; border-top:1px solid #eee; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h2>&#127891; Macmillan University</h2>
+    <p>Student Records Management System</p>
+    <span class="badge badge-{{ category }}">
+      {% if category == 'success' %}&#10003; Payment Approved
+      {% elif category == 'danger' %}&#10007; Payment Not Verified
+      {% else %}&#8505; Notification{% endif %}
+    </span>
+  </div>
+  <div class="body">
+    <p class="greeting">Dear <strong>{{ student.first_name }} {{ student.last_name }}</strong>,</p>
+    <div class="message-box {{ category }}">
+      {{ message }}
+    </div>
+    <div class="student-info">
+      <p><strong>Reg Number:</strong> {{ student.reg_number }}</p>
+      <p><strong>Programme:</strong> {{ student.programme }}</p>
+      <p><strong>Date:</strong> {{ now }}</p>
+    </div>
+    <div class="cta">
+      <a href="#">Login to Student Portal</a>
+    </div>
+    <p style="font-size:13px; color:#888; text-align:center;">
+      Log in to view your full fee statement and payment history.
+    </p>
+  </div>
+  <div class="footer">
+    &copy; Macmillan University &mdash; Finance Office<br>
+    This is an automated message. Please do not reply to this email.<br>
+    For queries contact: <a href="mailto:finance@macmillan.ac.ke" style="color:#1a237e;">finance@macmillan.ac.ke</a>
+  </div>
+</div>
+</body>
+</html>

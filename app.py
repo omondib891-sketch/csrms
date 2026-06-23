@@ -1,14 +1,24 @@
 from flask import Flask, render_template, redirect, url_for, request, flash, make_response
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask_mail import Mail, Message
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Student, Course, Enrollment, Result, FeePayment, Timetable, Attendance, Supplementary, Notice, AuditLog, PaymentRequest
+from models import db, User, Student, Course, Enrollment, Result, FeePayment, Timetable, Attendance, Supplementary, Notice, AuditLog, PaymentRequest, Notification
 from datetime import datetime
-import csv, io, json
+import csv, io, json, os
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'csrms-secret-key-2024'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///csrms.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+app.config['MAIL_SERVER'] = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+app.config['MAIL_PORT'] = int(os.environ.get('MAIL_PORT', 587))
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_USERNAME', 'noreply@macmillan.ac.ke')
+
+mail = Mail(app)
 
 db.init_app(app)
 login_manager = LoginManager(app)
@@ -23,6 +33,41 @@ def log_action(action):
         log = AuditLog(user_id=current_user.id, action=action)
         db.session.add(log)
         db.session.commit()
+
+def notify_student(student, title, message, category='info'):
+    notif = Notification(
+        student_id=student.id,
+        title=title,
+        message=message,
+        category=category
+    )
+    db.session.add(notif)
+    db.session.commit()
+    if student.email and app.config.get('MAIL_USERNAME'):
+        try:
+            msg = Message(
+                subject='[Macmillan University] ' + title,
+                recipients=[student.email],
+                html=render_template('email_notification.html',
+                    student=student,
+                    title=title,
+                    message=message,
+                    category=category,
+                    now=datetime.now().strftime('%d %B %Y %H:%M')
+                )
+            )
+            mail.send(msg)
+        except Exception:
+            pass
+
+@app.context_processor
+def inject_notifications():
+    count = 0
+    if current_user.is_authenticated and current_user.role == 'student':
+        student = Student.query.filter_by(reg_number=current_user.username).first()
+        if student:
+            count = Notification.query.filter_by(student_id=student.id, is_read=False).count()
+    return dict(unread_notif_count=count)
 
 with app.app_context():
     db.create_all()
@@ -741,13 +786,60 @@ def approve_payment(req_id):
             fee.notes = pr.reference_number
         db.session.commit()
         log_action('Approved payment request #' + str(pr.id) + ' for student ' + pr.student.reg_number)
+        notify_student(
+            pr.student,
+            'Payment Approved — KES {:,.0f}'.format(pr.amount),
+            'Your payment of KES {:,.0f} via {} (Ref: {}) for {} Semester {} has been approved and your fee record updated.{}'.format(
+                pr.amount, pr.payment_method, pr.reference_number,
+                pr.academic_year, pr.semester,
+                ' Note: ' + admin_notes if admin_notes else ''
+            ),
+            category='success'
+        )
         flash('Payment approved and fee record updated.', 'success')
     elif action == 'reject':
         pr.status = 'Rejected'
         db.session.commit()
         log_action('Rejected payment request #' + str(pr.id) + ' for student ' + pr.student.reg_number)
+        notify_student(
+            pr.student,
+            'Payment Not Verified — KES {:,.0f}'.format(pr.amount),
+            'Your payment submission of KES {:,.0f} via {} (Ref: {}) for {} Semester {} could not be verified.{} Please visit the finance office or resubmit with correct details.'.format(
+                pr.amount, pr.payment_method, pr.reference_number,
+                pr.academic_year, pr.semester,
+                ' Reason: ' + admin_notes if admin_notes else ''
+            ),
+            category='danger'
+        )
         flash('Payment request rejected.', 'warning')
     return redirect(url_for('admin_payments'))
+
+@app.route('/portal/notifications')
+@login_required
+def notifications():
+    if current_user.role != 'student':
+        return redirect(url_for('dashboard'))
+    student = Student.query.filter_by(reg_number=current_user.username).first()
+    if not student:
+        return redirect(url_for('login'))
+    notifs = Notification.query.filter_by(
+        student_id=student.id).order_by(Notification.created_on.desc()).all()
+    unread = [n for n in notifs if not n.is_read]
+    for n in unread:
+        n.is_read = True
+    db.session.commit()
+    return render_template('notifications.html', notifications=notifs, unread_count=len(unread))
+
+@app.route('/portal/notifications/mark-read', methods=['POST'])
+@login_required
+def mark_notifications_read():
+    if current_user.role != 'student':
+        return redirect(url_for('dashboard'))
+    student = Student.query.filter_by(reg_number=current_user.username).first()
+    if student:
+        Notification.query.filter_by(student_id=student.id, is_read=False).update({'is_read': True})
+        db.session.commit()
+    return redirect(url_for('student_portal'))
 
 # ── STUDENT PORTAL ────────────────────────────────────────────────────────────
 @app.route('/portal')
@@ -762,9 +854,10 @@ def student_portal():
     fees = FeePayment.query.filter_by(student_id=student.id).all()
     notices = Notice.query.order_by(Notice.posted_on.desc()).limit(5).all()
     now = datetime.now().strftime('%d %B %Y')
+    unread_count = Notification.query.filter_by(student_id=student.id, is_read=False).count()
     return render_template('student_portal.html',
         student=student, enrollments=enrollments,
-        fees=fees, notices=notices, now=now)
+        fees=fees, notices=notices, now=now, unread_count=unread_count)
 
 # ── ADMIN ─────────────────────────────────────────────────────────────────────
 @app.route('/admin/users')
