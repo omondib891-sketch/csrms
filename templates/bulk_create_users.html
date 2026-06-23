@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block page_title %}Bulk Create Student Accounts{% endblock %}
+{% block content %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center" style="background:linear-gradient(135deg,#1a237e,#283593); color:white;">
+            <div class="card-body py-3">
+                <div class="fs-2 fw-bold">{{ total_students }}</div>
+                <div class="small opacity-75">Total Active Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body py-3">
+                <div class="fs-2 fw-bold">{{ already_have_accounts }}</div>
+                <div class="small opacity-75">Already Have Accounts</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center bg-warning text-dark">
+            <div class="card-body py-3">
+                <div class="fs-2 fw-bold">{{ students|length }}</div>
+                <div class="small opacity-75">Without Accounts</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if students %}
+<div class="card">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-people-fill me-2"></i>
+            Students Without Portal Access
+        </span>
+        <a href="{{ url_for('manage_users') }}" class="btn btn-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Users
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Accounts will be created with the student's <strong>registration number</strong> as username
+            and the password you set below. Students should change their password after first login.
+        </div>
+
+        <form method="POST" id="bulkForm">
+            <div class="row g-3 mb-4 p-3 rounded" style="background:#f8f9fa; border:1px solid #dee2e6;">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">Default Password for All New Accounts</label>
+                    <input type="text" name="default_password" class="form-control"
+                           value="student123" required minlength="6"
+                           placeholder="Minimum 6 characters">
+                    <div class="form-text">Students can change this after first login.</div>
+                </div>
+                <div class="col-md-7 d-flex align-items-end gap-2">
+                    <button type="button" class="btn btn-outline-primary" onclick="selectAll()">
+                        <i class="bi bi-check-all me-1"></i>Select All
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="deselectAll()">
+                        <i class="bi bi-x-lg me-1"></i>Deselect All
+                    </button>
+                    <button type="submit" class="btn btn-success px-4"
+                            onclick="return confirmCreate()">
+                        <i class="bi bi-person-plus-fill me-2"></i>Create Selected Accounts
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:50px;">
+                                <input class="form-check-input" type="checkbox"
+                                       id="checkAll" onchange="toggleAll(this)">
+                            </th>
+                            <th>Reg Number</th>
+                            <th>Full Name</th>
+                            <th>Programme</th>
+                            <th>Year</th>
+                            <th>Email</th>
+                            <th>Login Username</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>
+                            <input class="form-check-input student-check"
+                                   type="checkbox"
+                                   name="student_ids"
+                                   value="{{ s.id }}"
+                                   checked>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ s.reg_number }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ s.first_name }} {{ s.last_name }}</strong>
+                        </td>
+                        <td>{{ s.programme }}</td>
+                        <td>Year {{ s.year_of_study }}</td>
+                        <td>
+                            <small class="text-muted">{{ s.email or '—' }}</small>
+                        </td>
+                        <td>
+                            <code class="text-success">{{ s.reg_number }}</code>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-muted small">
+                    <span id="selectedCount">{{ students|length }}</span> of {{ students|length }} students selected
+                </span>
+                <button type="submit" class="btn btn-success px-5"
+                        onclick="return confirmCreate()">
+                    <i class="bi bi-person-plus-fill me-2"></i>Create Selected Accounts
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleAll(cb) {
+    document.querySelectorAll('.student-check').forEach(c => c.checked = cb.checked);
+    updateCount();
+}
+function selectAll() {
+    document.querySelectorAll('.student-check').forEach(c => c.checked = true);
+    document.getElementById('checkAll').checked = true;
+    updateCount();
+}
+function deselectAll() {
+    document.querySelectorAll('.student-check').forEach(c => c.checked = false);
+    document.getElementById('checkAll').checked = false;
+    updateCount();
+}
+function updateCount() {
+    const checked = document.querySelectorAll('.student-check:checked').length;
+    document.getElementById('selectedCount').textContent = checked;
+}
+function confirmCreate() {
+    const checked = document.querySelectorAll('.student-check:checked').length;
+    if (checked === 0) {
+        alert('Please select at least one student.');
+        return false;
+    }
+    const pwd = document.querySelector('[name=default_password]').value;
+    return confirm('Create portal accounts for ' + checked + ' student(s) with password "' + pwd + '"?');
+}
+document.querySelectorAll('.student-check').forEach(cb => {
+    cb.addEventListener('change', updateCount);
+});
+</script>
+
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-check-circle-fill display-3 text-success d-block mb-3"></i>
+        <h5 class="fw-bold">All Students Have Portal Access!</h5>
+        <p class="text-muted mb-4">
+            Every active student already has a login account.
+        </p>
+        <a href="{{ url_for('manage_users') }}" class="btn btn-primary">
+            <i class="bi bi-people-fill me-2"></i>View All Users
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

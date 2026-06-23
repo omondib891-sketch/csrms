@@ -4,16 +4,20 @@
 <div class="card">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <span><i class="bi bi-people-fill me-2"></i>System Users</span>
-        <a href="{{ url_for('add_user') }}" class="btn btn-light btn-sm">
-            <i class="bi bi-person-plus me-1"></i>Add User
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('bulk_create_users') }}" class="btn btn-warning btn-sm fw-semibold">
+                <i class="bi bi-people me-1"></i>Bulk Create Student Accounts
+            </a>
+            <a href="{{ url_for('add_user') }}" class="btn btn-light btn-sm">
+                <i class="bi bi-person-plus me-1"></i>Add User
+            </a>
+        </div>
     </div>
     <div class="card-body">
         <div class="alert alert-info mb-3">
             <i class="bi bi-info-circle me-2"></i>
-            To give a student portal access, set role to
-            <strong>student</strong> and username to their
-            <strong>registration number</strong> e.g. CS/2024/001
+            Use <strong>Bulk Create Student Accounts</strong> to give all students portal access at once,
+            or add individual users manually. Student username = their <strong>registration number</strong>.
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle">

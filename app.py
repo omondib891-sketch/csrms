@@ -860,6 +860,50 @@ def student_portal():
         fees=fees, notices=notices, now=now, unread_count=unread_count)
 
 # ── ADMIN ─────────────────────────────────────────────────────────────────────
+@app.route('/admin/users/bulk-create', methods=['GET', 'POST'])
+@login_required
+def bulk_create_users():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dashboard'))
+    all_students = Student.query.filter_by(status='Active').order_by(Student.reg_number).all()
+    existing_usernames = {u.username for u in User.query.all()}
+    students_without_accounts = [s for s in all_students if s.reg_number not in existing_usernames]
+    if request.method == 'POST':
+        selected_ids = request.form.getlist('student_ids')
+        default_password = request.form.get('default_password', 'student123').strip() or 'student123'
+        created, skipped = 0, 0
+        for sid in selected_ids:
+            student = Student.query.get(int(sid))
+            if not student:
+                continue
+            if student.reg_number in existing_usernames:
+                skipped += 1
+                continue
+            user = User(
+                username=student.reg_number,
+                password=generate_password_hash(default_password),
+                role='student'
+            )
+            db.session.add(user)
+            existing_usernames.add(student.reg_number)
+            created += 1
+        db.session.commit()
+        log_action('Bulk created {} student accounts'.format(created))
+        if created:
+            flash('{} student account{} created successfully.{}'.format(
+                created,
+                's' if created != 1 else '',
+                ' {} already had accounts (skipped).'.format(skipped) if skipped else ''
+            ), 'success')
+        else:
+            flash('No new accounts created. All selected students already have accounts.', 'warning')
+        return redirect(url_for('manage_users'))
+    return render_template('bulk_create_users.html',
+        students=students_without_accounts,
+        total_students=len(all_students),
+        already_have_accounts=len(all_students) - len(students_without_accounts))
+
 @app.route('/admin/users')
 @login_required
 def manage_users():
