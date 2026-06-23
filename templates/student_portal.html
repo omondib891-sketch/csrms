@@ -168,8 +168,18 @@
         </div>
 
         <div class="card mb-4">
-            <div class="card-header bg-success text-white">
-                <i class="bi bi-cash-coin me-2"></i>My Fee Status
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-coin me-2"></i>My Fee Status</span>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('submit_payment') }}"
+                       class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-credit-card me-1"></i>Pay Fees
+                    </a>
+                    <a href="{{ url_for('fee_statement') }}"
+                       class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-printer me-1"></i>Fee Statement
+                    </a>
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -226,12 +236,26 @@
                             <td colspan="6"
                                 class="text-center text-muted py-3">
                                 No fee records found.
+                                <a href="{{ url_for('submit_payment') }}"
+                                   class="ms-2 btn btn-sm btn-success">
+                                    <i class="bi bi-credit-card me-1"></i>Submit Payment
+                                </a>
                             </td>
                         </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                 </div>
+            </div>
+            <div class="card-footer bg-light d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('submit_payment') }}"
+                   class="btn btn-success btn-sm">
+                    <i class="bi bi-credit-card me-1"></i>Submit a Payment
+                </a>
+                <a href="{{ url_for('fee_statement') }}"
+                   class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-printer me-1"></i>Print Fee Statement
+                </a>
             </div>
         </div>
     </div>

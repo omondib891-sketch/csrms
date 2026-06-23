@@ -120,3 +120,17 @@ class AuditLog(db.Model):
     action = db.Column(db.String(200))
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     user = db.relationship('User', backref='logs')
+
+class PaymentRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'), nullable=False)
+    academic_year = db.Column(db.String(10), nullable=False)
+    semester = db.Column(db.Integer, nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    payment_method = db.Column(db.String(50), nullable=False)
+    reference_number = db.Column(db.String(100), nullable=False)
+    submitted_on = db.Column(db.DateTime, default=datetime.utcnow)
+    status = db.Column(db.String(20), default='Pending')
+    admin_notes = db.Column(db.String(300))
+    reviewed_on = db.Column(db.DateTime)
+    student = db.relationship('Student', backref='payment_requests')

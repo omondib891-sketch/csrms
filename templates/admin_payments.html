@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block page_title %}Payment Approvals{% endblock %}
+{% block content %}
+
+{% if pending %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-clock-history me-2"></i>
+            Pending Payment Requests
+            <span class="badge bg-dark ms-2">{{ pending|length }}</span>
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Year / Sem</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Submitted</th>
+                        <th style="min-width:220px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for pr in pending %}
+                <tr>
+                    <td>
+                        <strong>{{ pr.student.first_name }} {{ pr.student.last_name }}</strong>
+                        <small class="d-block text-muted">{{ pr.student.reg_number }}</small>
+                    </td>
+                    <td>{{ pr.academic_year }}<br><small class="text-muted">Sem {{ pr.semester }}</small></td>
+                    <td><strong class="text-success">KES {{ "%.2f"|format(pr.amount) }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ pr.payment_method }}</span></td>
+                    <td><code>{{ pr.reference_number }}</code></td>
+                    <td><small>{{ pr.submitted_on.strftime('%d %b %Y %H:%M') }}</small></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('approve_payment', req_id=pr.id) }}"
+                              class="d-flex gap-1 align-items-start flex-column">
+                            <input type="text" name="admin_notes" class="form-control form-control-sm"
+                                   placeholder="Notes (optional)">
+                            <div class="d-flex gap-1 mt-1">
+                                <button type="submit" name="action" value="approve"
+                                        class="btn btn-success btn-sm"
+                                        onclick="return confirm('Approve this payment and update fee record?')">
+                                    <i class="bi bi-check-lg me-1"></i>Approve
+                                </button>
+                                <button type="submit" name="action" value="reject"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Reject this payment request?')">
+                                    <i class="bi bi-x-lg me-1"></i>Reject
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card mb-4">
+    <div class="card-body text-center py-5 text-muted">
+        <i class="bi bi-check-circle display-4 d-block mb-2 text-success"></i>
+        <h6>No pending payment requests.</h6>
+        <small>All submissions have been reviewed.</small>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-archive me-2"></i>Recently Reviewed
+    </div>
+    <div class="card-body p-0">
+        {% if reviewed %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Year / Sem</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Reviewed</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for pr in reviewed %}
+                <tr>
+                    <td>
+                        <strong>{{ pr.student.first_name }} {{ pr.student.last_name }}</strong>
+                        <small class="d-block text-muted">{{ pr.student.reg_number }}</small>
+                    </td>
+                    <td>{{ pr.academic_year }}<br><small class="text-muted">Sem {{ pr.semester }}</small></td>
+                    <td>KES {{ "%.2f"|format(pr.amount) }}</td>
+                    <td><span class="badge bg-secondary">{{ pr.payment_method }}</span></td>
+                    <td><code class="small">{{ pr.reference_number }}</code></td>
+                    <td><small>{{ pr.reviewed_on.strftime('%d %b %Y') if pr.reviewed_on else '—' }}</small></td>
+                    <td>
+                        {% if pr.status == 'Approved' %}
+                        <span class="badge bg-success">Approved</span>
+                        {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-muted">{{ pr.admin_notes or '—' }}</small></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="bi bi-inbox display-4 d-block mb-2"></i>
+            No reviewed requests yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

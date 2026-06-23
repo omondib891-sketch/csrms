@@ -95,6 +95,16 @@
            class="nav-link {% if request.endpoint == 'student_portal' %}active{% endif %}">
             <i class="bi bi-grid-fill"></i> My Portal
         </a>
+        <div class="sidebar-section">Fees</div>
+        <a href="{{ url_for('submit_payment') }}"
+           class="nav-link {% if request.endpoint == 'submit_payment' %}active{% endif %}">
+            <i class="bi bi-credit-card"></i> Pay Fees
+        </a>
+        <a href="{{ url_for('fee_statement') }}"
+           class="nav-link {% if request.endpoint == 'fee_statement' %}active{% endif %}">
+            <i class="bi bi-printer"></i> Fee Statement
+        </a>
+        <div class="sidebar-section">Other</div>
         <a href="{{ url_for('notices') }}"
            class="nav-link {% if request.endpoint == 'notices' %}active{% endif %}">
             <i class="bi bi-megaphone"></i> Notice Board
@@ -153,8 +163,12 @@
 
         <div class="sidebar-section">Finance</div>
         <a href="{{ url_for('fees') }}"
-           class="nav-link {% if 'fee' in request.endpoint %}active{% endif %}">
+           class="nav-link {% if request.endpoint == 'fees' or request.endpoint == 'update_fee' or request.endpoint == 'fee_receipt' %}active{% endif %}">
             <i class="bi bi-cash-coin"></i> Fee Payments
+        </a>
+        <a href="{{ url_for('admin_payments') }}"
+           class="nav-link {% if request.endpoint == 'admin_payments' or request.endpoint == 'approve_payment' %}active{% endif %}">
+            <i class="bi bi-credit-card"></i> Payment Approvals
         </a>
 
         <div class="sidebar-section">Reports</div>

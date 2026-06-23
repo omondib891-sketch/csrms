@@ -1,7 +1,7 @@
 from flask import Flask, render_template, redirect, url_for, request, flash, make_response
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Student, Course, Enrollment, Result, FeePayment, Timetable, Attendance, Supplementary, Notice, AuditLog
+from models import db, User, Student, Course, Enrollment, Result, FeePayment, Timetable, Attendance, Supplementary, Notice, AuditLog, PaymentRequest
 from datetime import datetime
 import csv, io, json
 
@@ -650,6 +650,104 @@ def change_password():
             flash('Password changed successfully!', 'success')
             return redirect(url_for('dashboard'))
     return render_template('change_password.html')
+
+# ── PAYMENT REQUESTS (student-submitted) ──────────────────────────────────────
+@app.route('/portal/pay', methods=['GET', 'POST'])
+@login_required
+def submit_payment():
+    if current_user.role != 'student':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dashboard'))
+    student = Student.query.filter_by(reg_number=current_user.username).first()
+    if not student:
+        flash('No student record linked to your account.', 'danger')
+        return redirect(url_for('login'))
+    if request.method == 'POST':
+        pr = PaymentRequest(
+            student_id=student.id,
+            academic_year=request.form['academic_year'],
+            semester=int(request.form['semester']),
+            amount=float(request.form['amount']),
+            payment_method=request.form['payment_method'],
+            reference_number=request.form['reference_number']
+        )
+        db.session.add(pr)
+        db.session.commit()
+        flash('Payment submitted! The finance office will verify and update your record.', 'success')
+        return redirect(url_for('student_portal'))
+    fees = FeePayment.query.filter_by(student_id=student.id).all()
+    requests_list = PaymentRequest.query.filter_by(student_id=student.id).order_by(PaymentRequest.submitted_on.desc()).all()
+    return render_template('submit_payment.html', student=student, fees=fees, payment_requests=requests_list)
+
+@app.route('/portal/fee-statement')
+@login_required
+def fee_statement():
+    if current_user.role != 'student':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dashboard'))
+    student = Student.query.filter_by(reg_number=current_user.username).first()
+    if not student:
+        flash('No student record linked to your account.', 'danger')
+        return redirect(url_for('login'))
+    fees = FeePayment.query.filter_by(student_id=student.id).order_by(FeePayment.academic_year, FeePayment.semester).all()
+    requests_list = PaymentRequest.query.filter_by(student_id=student.id).order_by(PaymentRequest.submitted_on.desc()).all()
+    now = datetime.now().strftime('%d %B %Y %H:%M')
+    return render_template('fee_statement.html', student=student, fees=fees, payment_requests=requests_list, now=now)
+
+@app.route('/admin/payments')
+@login_required
+def admin_payments():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dashboard'))
+    pending = PaymentRequest.query.filter_by(status='Pending').order_by(PaymentRequest.submitted_on.desc()).all()
+    reviewed = PaymentRequest.query.filter(PaymentRequest.status != 'Pending').order_by(PaymentRequest.reviewed_on.desc()).limit(50).all()
+    return render_template('admin_payments.html', pending=pending, reviewed=reviewed)
+
+@app.route('/admin/payments/<int:req_id>/approve', methods=['POST'])
+@login_required
+def approve_payment(req_id):
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('dashboard'))
+    pr = PaymentRequest.query.get_or_404(req_id)
+    action = request.form.get('action')
+    admin_notes = request.form.get('admin_notes', '')
+    pr.admin_notes = admin_notes
+    pr.reviewed_on = datetime.utcnow()
+    if action == 'approve':
+        pr.status = 'Approved'
+        fee = FeePayment.query.filter_by(
+            student_id=pr.student_id,
+            academic_year=pr.academic_year,
+            semester=pr.semester).first()
+        if not fee:
+            fee = FeePayment(
+                student_id=pr.student_id,
+                academic_year=pr.academic_year,
+                semester=pr.semester,
+                total_fee=pr.amount
+            )
+            db.session.add(fee)
+        fee.amount_paid = (fee.amount_paid or 0) + pr.amount
+        if fee.amount_paid >= fee.total_fee and fee.total_fee > 0:
+            fee.payment_status = 'Paid'
+        elif fee.amount_paid > 0:
+            fee.payment_status = 'Partial'
+        fee.payment_date = datetime.now().strftime('%Y-%m-%d')
+        if fee.notes:
+            fee.notes = fee.notes + '; ' + pr.reference_number
+        else:
+            fee.notes = pr.reference_number
+        db.session.commit()
+        log_action('Approved payment request #' + str(pr.id) + ' for student ' + pr.student.reg_number)
+        flash('Payment approved and fee record updated.', 'success')
+    elif action == 'reject':
+        pr.status = 'Rejected'
+        db.session.commit()
+        log_action('Rejected payment request #' + str(pr.id) + ' for student ' + pr.student.reg_number)
+        flash('Payment request rejected.', 'warning')
+    return redirect(url_for('admin_payments'))
 
 # ── STUDENT PORTAL ────────────────────────────────────────────────────────────
 @app.route('/portal')

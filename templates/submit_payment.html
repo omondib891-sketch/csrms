@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block page_title %}Pay Fees{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-credit-card me-2"></i>Submit Payment
+            </div>
+            <div class="card-body p-4">
+                <div class="p-3 mb-3 rounded" style="background:#f0fdf4; border:1px solid #bbf7d0;">
+                    <p class="mb-1"><strong>Student:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                    <p class="mb-0"><strong>Reg No:</strong>
+                        <span class="badge bg-secondary">{{ student.reg_number }}</span>
+                    </p>
+                </div>
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Submit your payment details below. The finance office will verify and update your record.
+                </div>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Academic Year *</label>
+                        <input type="text" name="academic_year" class="form-control"
+                               placeholder="e.g. 2024/2025" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Semester *</label>
+                        <select name="semester" class="form-select" required>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Amount Paid (KES) *</label>
+                        <input type="number" name="amount" class="form-control"
+                               placeholder="e.g. 25000" step="0.01" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Payment Method *</label>
+                        <select name="payment_method" class="form-select" required>
+                            <option value="">-- Select method --</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Bank Deposit">Bank Deposit (Cash)</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="RTGS">RTGS</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Reference / Transaction Number *</label>
+                        <input type="text" name="reference_number" class="form-control"
+                               placeholder="e.g. QGH123ABC or slip number" required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-send me-2"></i>Submit Payment
+                        </button>
+                        <a href="{{ url_for('student_portal') }}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-bank me-2"></i>Payment Information
+            </div>
+            <div class="card-body">
+                <p class="fw-semibold mb-2">Bank Account Details</p>
+                <table class="table table-sm table-borderless mb-3">
+                    <tr><td class="text-muted">Bank:</td><td><strong>Equity Bank</strong></td></tr>
+                    <tr><td class="text-muted">Account Name:</td><td><strong>Macmillan University</strong></td></tr>
+                    <tr><td class="text-muted">Account No:</td><td><strong>0234567890</strong></td></tr>
+                    <tr><td class="text-muted">Branch:</td><td><strong>Nairobi CBD</strong></td></tr>
+                </table>
+                <p class="fw-semibold mb-2">M-Pesa Paybill</p>
+                <table class="table table-sm table-borderless">
+                    <tr><td class="text-muted">Paybill No:</td><td><strong>123456</strong></td></tr>
+                    <tr><td class="text-muted">Account No:</td><td><strong>Your Reg Number</strong></td></tr>
+                </table>
+                <div class="alert alert-warning py-2 small mt-2 mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Always use your <strong>registration number</strong> as the account/reference number.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>My Submitted Payments</span>
+            </div>
+            <div class="card-body p-0">
+                {% if payment_requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date</th>
+                                <th>Year / Sem</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for pr in payment_requests %}
+                        <tr>
+                            <td><small>{{ pr.submitted_on.strftime('%d %b %Y') }}</small></td>
+                            <td>{{ pr.academic_year }}<br><small class="text-muted">Sem {{ pr.semester }}</small></td>
+                            <td>KES {{ "%.0f"|format(pr.amount) }}</td>
+                            <td><small>{{ pr.payment_method }}</small></td>
+                            <td><code class="small">{{ pr.reference_number }}</code></td>
+                            <td>
+                                {% if pr.status == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                                {% elif pr.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                                {% if pr.admin_notes %}
+                                <small class="d-block text-muted mt-1">{{ pr.admin_notes }}</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                    No payments submitted yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-cash-coin me-2"></i>Current Fee Records
+            </div>
+            <div class="card-body p-0">
+                {% if fees %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Year</th>
+                                <th>Sem</th>
+                                <th>Total</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for f in fees %}
+                        <tr>
+                            <td>{{ f.academic_year }}</td>
+                            <td>Sem {{ f.semester }}</td>
+                            <td>KES {{ "%.0f"|format(f.total_fee) }}</td>
+                            <td>KES {{ "%.0f"|format(f.amount_paid) }}</td>
+                            <td>
+                                {% set bal = f.total_fee - f.amount_paid %}
+                                {% if bal <= 0 %}
+                                <span class="text-success fw-bold">Cleared</span>
+                                {% else %}
+                                <span class="text-danger fw-bold">KES {{ "%.0f"|format(bal) }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if f.payment_status == 'Paid' %}
+                                <span class="badge bg-success">Paid</span>
+                                {% elif f.payment_status == 'Partial' %}
+                                <span class="badge bg-warning text-dark">Partial</span>
+                                {% else %}
+                                <span class="badge bg-danger">Not Paid</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-cash-coin display-4 d-block mb-2"></i>
+                    No fee records yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
