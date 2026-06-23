@@ -4,3 +4,4 @@ flask-login
 werkzeug
 gunicorn
 flask-mail
+psycopg2-binary
